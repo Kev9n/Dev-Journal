@@ -2,8 +2,9 @@ services:
   - type: web
     name: devjournal
     runtime: node
-    buildCommand: npm install --prefix server && npm install --prefix client && npm run build --prefix client
-    startCommand: NODE_ENV=production npm start --prefix server
+    rootDir: server
+    buildCommand: npm install && npm run build
+    startCommand: NODE_ENV=production npm start
     healthCheckPath: /health
     envVars:
       - key: NODE_ENV

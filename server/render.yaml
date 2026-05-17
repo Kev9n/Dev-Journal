@@ -7,7 +7,7 @@ services:
     env: node
     region: singapore   # closest to India
     plan: free
-    buildCommand: npm install
+    buildCommand: npm install && npm run build:client
     startCommand: NODE_ENV=production npm start
     healthCheckPath: /health
     envVars:
