@@ -2,6 +2,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const path = require('path');
+const fs = require('fs');
 require('dotenv').config();
 
 const app = express();
@@ -23,11 +24,22 @@ app.get('/health', (req, res) => res.json({ status: 'ok' }));
 // ─── Serve React build in production ──────────────────────────────────────
 if (isProduction) {
   const clientBuild = path.join(__dirname, '../client/build');
-  app.use(express.static(clientBuild));
-  app.get('*', (req, res, next) => {
-    if (req.path.startsWith('/api')) return next();
-    res.sendFile(path.join(clientBuild, 'index.html'));
-  });
+  const indexHtml = path.join(clientBuild, 'index.html');
+
+  if (fs.existsSync(indexHtml)) {
+    app.use(express.static(clientBuild));
+    app.get('*', (req, res, next) => {
+      if (req.path.startsWith('/api')) return next();
+      res.sendFile(indexHtml);
+    });
+  } else {
+    console.warn(
+      '⚠️  client/build/index.html not found. Set Render build command to: npm install && npm run build:client'
+    );
+    app.get('/', (req, res) => {
+      res.status(503).send('Client build missing. Redeploy after building the React app.');
+    });
+  }
 }
 
 // ─── Global error handler ─────────────────────────────────────────────────
