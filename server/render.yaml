@@ -1,0 +1,21 @@
+# render.yaml — put this in your SERVER repo root
+# Render reads this automatically on deploy
+
+services:
+  - type: web
+    name: devjournal-server
+    env: node
+    region: singapore   # closest to India
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI
+        sync: false   # you enter this manually in Render dashboard
+      - key: JWT_SECRET
+        sync: false   # you enter this manually in Render dashboard
+      - key: CLIENT_URL
+        sync: false   # your Vercel URL after deploying frontend
